@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  backend1:
+    build: ./backend
+    environment:
+      - PORT=3000
+    networks:
+      - app-network
+
+  backend2:
+    build: ./backend
+    environment:
+      - PORT=3001
+    networks:
+      - app-network
+
+  haproxy:
+    image: haproxy:latest
+    ports:
+      - "80:80"
+      - "8404:8404"
+    volumes:
+      - ./haproxy/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg
+    depends_on:
+      - backend1
+      - backend2
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
